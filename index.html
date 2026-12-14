@@ -1393,6 +1393,191 @@ public Player higherScore(Player other)
 
     <hr>
 
+    <h2 id="unit-4-part-1">December 14, 2026 - Unit 4 Review (Sections 4.1–4.5)</h2>
+
+    <h3>4.1 - Ethical and Social Issues Around Data Collection</h3>
+
+    <p>A cafeteria survey can miss the students who stopped buying lunch. I would ask every grade during advisory and compare response rates before picking a new menu. More responses from the same lunch line would still leave that group out.</p>
+
+    <p>In UserAccount, a private email field was only part of the solution. Anyone could call the public setter. I made the setter private and checked the password inside changeEmail before changing the address.</p>
+
+    <pre>
+// Inside changeEmail
+if (password.equals(attemptedPassword))
+{
+    setEmail(newEmail);
+}
+    </pre>
+
+    <h3>4.2 - Using Data Sets</h3>
+
+    <p>Each row represents one observation, and each column measures something specific. The Fitbit file had both minutes asleep and minutes in bed. I used minutes asleep to calculate how much sleep the participant got.</p>
+
+    <p>There were 25 recorded nights. Dividing by every day in the month would treat missing nights as nights with zero sleep. I divided by the number of readings and converted minutes to hours.</p>
+
+    <pre>
+if (recordedNights &gt; 0)
+{
+    double averageHours = totalMinutes / (60.0 * recordedNights);
+    System.out.println(averageHours);
+}
+    </pre>
+
+    <h3>4.3 - Array Creation and Access</h3>
+
+    <p>An array has a fixed length. In a four-room hospital, the valid indices are 0 through 3. Room 4 is stored at index 3, so I check the room number before subtracting one.</p>
+
+    <p>I kept the array private so that the Hospital class could check whether a room was already occupied before admitting a patient.</p>
+
+    <pre>
+private boolean[] rooms = new boolean[4];
+
+public boolean isAvailable(int room)
+{
+    return room &gt;= 1 &amp;&amp; room &lt;= rooms.length &amp;&amp; !rooms[room - 1];
+}
+    </pre>
+
+    <h3>4.4 - Array Traversals</h3>
+
+    <p>An enhanced for loop is useful when I just need the values. To change the original scores, I need an index. Doubling the local int in a for-each loop would leave the scores unchanged.</p>
+
+    <p>In Two Traversals, both print methods produced the same output after I updated the array. The first score changed from 80 to 160.</p>
+
+    <pre>
+int[] scores = {80, 92, 91};
+for (int i = 0; i &lt; scores.length; i++)
+{
+    scores[i] *= 2;
+}
+for (int score : scores)
+{
+    System.out.println(score);
+}
+    </pre>
+
+    <h3>4.5 - Implementing Array Algorithms</h3>
+
+    <p>In Exam Grades, one passing score is enough to return true for hasAtLeastOnePass. For areAllPassing, one failing score is enough to return false. I only know that everyone passed after checking the whole array.</p>
+
+    <p>When reversing a playlist, I swapped each song with the one at the opposite end. Stopping halfway keeps the second half of the loop from undoing the swaps.</p>
+
+    <pre>
+for (int i = 0; i &lt; songs.length / 2; i++)
+{
+    int end = songs.length - 1 - i;
+    String temp = songs[i];
+    songs[i] = songs[end];
+    songs[end] = temp;
+}
+    </pre>
+
+    <h3>What I Learned</h3>
+
+    <p>I learned to check what a position means before using it. A room number starts at 1, an array index starts at 0, and a missing sleep record has no value to average. Those differences changed both the code and the answers I got.</p>
+
+    <hr>
+
+    <h2 id="unit-4-part-2">December 14, 2026 - Unit 4 Review (Sections 4.6–4.10)</h2>
+
+    <h3>4.6 - Using Text Files</h3>
+
+    <p>Scanner can read an entire line with nextLine() or one value at a time with next(), nextInt() and nextDouble(). I use a try-catch block when a file might be missing.</p>
+
+    <p>Each activity record has a date followed by three numbers. Even though light activity does not count toward the goal, I still need to read that column. Otherwise, the next read starts in the wrong place.</p>
+
+    <pre>
+// input is a Scanner reading the activity file
+int activeDays = 0;
+while (input.hasNext())
+{
+    String date = input.next();
+    int light = input.nextInt();
+    int fairlyActive = input.nextInt();
+    int veryActive = input.nextInt();
+    if (fairlyActive + veryActive &gt;= 30)
+    {
+        activeDays++;
+    }
+}
+input.close();
+    </pre>
+
+    <h3>4.7 - Wrapper Classes</h3>
+
+    <p>Integer and Double can hold null. This helped in the weather activity because missing temperature readings originally counted as zero. The three recorded temperatures were 75, 70 and 82. Their average was about 75.67, but Java printed 75 when both operands were integers.</p>
+
+    <p>In Basketball Stats, I checked the text before calling Double.parseDouble. A player with no recorded points per game should not lower the average. A player who averaged zero should still count.</p>
+
+    <pre>
+Double points = null;
+if (text.length() &gt; 0)
+{
+    points = Double.parseDouble(text);
+}
+if (points != null)
+{
+    totalPoints += points;
+    validPointCount++;
+}
+    </pre>
+
+    <h3>4.8 - ArrayList Methods</h3>
+
+    <p>I use an ArrayList when the number of items can change. The list uses size(), while an array uses length. An ArrayList stores objects, so I use Integer for whole numbers.</p>
+
+    <p>In the roster activity, add(index, value) moved later students right. Using set at the same index would have replaced a student. Inserting at size() is valid, but reading that index causes an error.</p>
+
+    <pre>
+ArrayList&lt;String&gt; roster = new ArrayList&lt;String&gt;();
+roster.add("Alan");
+roster.add("Anita");
+roster.add(1, "Alex");        // [Alan, Alex, Anita]
+String old = roster.set(1, "Trevor");
+System.out.println(old);      // Alex
+System.out.println(roster.get(roster.size() - 1)); // Anita
+    </pre>
+
+    <h3>4.9 - ArrayList Traversals</h3>
+
+    <p>I noticed a problem when the same task appeared twice in a row. Removing the first copy moved the second one into its position. Increasing the index immediately skipped it.</p>
+
+    <p>Moving backward fixed this because only entries I had already checked shifted. For Road Trip, I moved forward from index 1 instead, since I needed to compare each stop with its previous stop.</p>
+
+    <pre>
+for (int i = tasks.size() - 1; i &gt;= 0; i--)
+{
+    if (tasks.get(i).equals("Clean"))
+    {
+        tasks.remove(i);
+    }
+}
+    </pre>
+
+    <h3>4.10 - Implementing ArrayList Algorithms</h3>
+
+    <p>An ordered insertion that only looks between neighboring values misses both ends of the list. In Earnings Analysis, 12.00 belonged before 15.50. I started at zero and stopped as soon as I reached a value greater than or equal to the new amount.</p>
+
+    <p>Checking the index first matters. If the new amount is larger than every existing amount, the loop stops at size() without calling get there. The same code also works for an empty list.</p>
+
+    <pre>
+public static void insertInOrder(ArrayList&lt;Double&gt; list, double amount)
+{
+    int i = 0;
+    while (i &lt; list.size() &amp;&amp; list.get(i) &lt; amount)
+    {
+        i++;
+    }
+    list.add(i, amount);
+}
+    </pre>
+
+    <h3>What I Learned</h3>
+
+    <p>The most useful test cases for me were an empty list, two equal values next to each other and a new value outside the original range. They showed why the order of my checks and the direction of my loop matter.</p>
+
+    <hr>
+
     <h2>September 21, 2026 - Project: Farmer Ryan</h2>
 
     <h3>Project Description</h3>
